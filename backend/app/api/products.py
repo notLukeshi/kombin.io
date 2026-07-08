@@ -23,12 +23,27 @@ def categories(session: Session = Depends(get_session), _: StaffUser = Depends(g
 def products(
     search: str = "",
     status: str = "active",
+    category_id: int | None = None,
+    category_ids: str | None = None,
     limit: int = 100,
     offset: int = 0,
     session: Session = Depends(get_session),
     _: StaffUser = Depends(get_current_user),
 ):
-    items, total = list_products(session, search=search, status=status, limit=limit, offset=offset)
+    parsed_category_ids = [
+        int(value)
+        for value in (category_ids or "").split(",")
+        if value.strip().isdigit()
+    ]
+    items, total = list_products(
+        session,
+        search=search,
+        status=status,
+        category_id=category_id,
+        category_ids=parsed_category_ids or None,
+        limit=limit,
+        offset=offset,
+    )
     return {"items": items, "total": total, "limit": limit, "offset": offset}
 
 

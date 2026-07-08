@@ -22,9 +22,18 @@ Open:
 - API: http://localhost:8000/health
 - MinIO console: http://localhost:9001
 
-Default seeded login:
+Default demo logins:
 
-- Employee code: `admin`
-- Password: `admin12345`
+- Admin: employee code `admin`, password `admin12345`
+- Manager: employee code `manager`, password `manager12345`
+- Clerk: employee code `clerk`, password `clerk12345`
+
+The SQL seed also includes named staff from the sample transaction history. The three accounts above are the stable RBAC demo accounts.
+
+If you started the database before these demo accounts existed, restart the API once:
+
+```bash
+docker compose restart api
+```
 
 For custom secrets, copy `.env.example` to `.env` and update values before starting the stack.

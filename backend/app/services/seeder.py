@@ -2,10 +2,8 @@
 
 from datetime import datetime
 
-from sqlalchemy import func
 from sqlmodel import Session, select
 
-from app.core.config import settings
 from app.core.security import hash_password
 from app.models.domain import Category, Staff, StaffRole
 
@@ -28,6 +26,30 @@ DEFAULT_CATEGORIES = [
     {"code": "desserts",        "name": "Desserts"},
 ]
 
+DEMO_STAFF = [
+    {
+        "role_code": "admin",
+        "employee_code": "admin",
+        "first_name": "Store",
+        "last_name": "Admin",
+        "password": "admin12345",
+    },
+    {
+        "role_code": "manager",
+        "employee_code": "manager",
+        "first_name": "Demo",
+        "last_name": "Manager",
+        "password": "manager12345",
+    },
+    {
+        "role_code": "clerk",
+        "employee_code": "clerk",
+        "first_name": "Demo",
+        "last_name": "Clerk",
+        "password": "clerk12345",
+    },
+]
+
 
 def seed_defaults(session: Session) -> None:
     for role_data in DEFAULT_ROLES:
@@ -42,20 +64,24 @@ def seed_defaults(session: Session) -> None:
 
     session.commit()
 
-    staff_count = session.exec(select(func.count(Staff.id))).one()
-    if staff_count == 0:
-        admin_role = session.exec(select(StaffRole).where(StaffRole.code == "admin")).one()
-        now = datetime.utcnow()
+    now = datetime.utcnow()
+    for demo in DEMO_STAFF:
+        existing = session.exec(
+            select(Staff).where(Staff.employee_code == demo["employee_code"])
+        ).first()
+        if existing:
+            continue
+        role = session.exec(select(StaffRole).where(StaffRole.code == demo["role_code"])).one()
         session.add(
             Staff(
-                role_id=admin_role.id,
-                employee_code=settings.INITIAL_ADMIN_EMPLOYEE_CODE,
-                first_name=settings.INITIAL_ADMIN_FIRST_NAME,
-                last_name=settings.INITIAL_ADMIN_LAST_NAME,
-                password_hash=hash_password(settings.INITIAL_ADMIN_PASSWORD),
+                role_id=role.id,
+                employee_code=demo["employee_code"],
+                first_name=demo["first_name"],
+                last_name=demo["last_name"],
+                password_hash=hash_password(demo["password"]),
                 is_active=True,
                 created_at=now,
                 updated_at=now,
             )
         )
-        session.commit()
+    session.commit()

@@ -9,6 +9,7 @@ import type { User } from "@/types/domain";
 type AuthContextValue = {
   user: User | null;
   loading: boolean;
+  setAuthenticatedUser: (user: User) => void;
   refreshUser: () => Promise<void>;
   logout: () => Promise<void>;
 };
@@ -33,6 +34,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const setAuthenticatedUser = (nextUser: User) => {
+    setUser(nextUser);
+    setLoading(false);
+  };
+
   useEffect(() => {
     void Promise.resolve().then(refreshUser);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -44,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     router.replace("/login");
   };
 
-  return <AuthContext.Provider value={{ user, loading, refreshUser, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, loading, setAuthenticatedUser, refreshUser, logout }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

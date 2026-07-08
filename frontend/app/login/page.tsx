@@ -21,7 +21,7 @@ function formatTimeRemaining(seconds: number): string {
 
 export default function LoginPage() {
   const router = useRouter();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, setAuthenticatedUser } = useAuth();
 
   const [employeeCode, setEmployeeCode] = useState("");
   const [password, setPassword] = useState("");
@@ -83,10 +83,11 @@ export default function LoginPage() {
     setIsLoading(true);
     setError(null);
     try {
-      await api.login(employeeCode.trim(), password);
+      const { user: authenticatedUser } = await api.login(employeeCode.trim(), password);
+      setAuthenticatedUser(authenticatedUser);
       setSuccess(true);
       setPassword("");
-      setTimeout(() => { router.push("/products"); router.refresh(); }, 1500);
+      setTimeout(() => { router.replace("/products"); router.refresh(); }, 900);
     } catch (err: unknown) {
       setSuccess(false);
       setPassword("");

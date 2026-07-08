@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/auth-provider";
@@ -39,14 +39,17 @@ const EMPTY_FORM: StaffPayload = {
   role_id: 0,
 };
 
+type StaffForm = StaffPayload;
+
 export default function StaffPage() {
   const { user } = useAuth();
   const [staff, setStaff] = useState<Staff[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingStaff, setEditingStaff] = useState<Staff | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState<StaffPayload>(EMPTY_FORM);
+  const [form, setForm] = useState<StaffForm>(EMPTY_FORM);
 
   const load = useCallback(async () => {
     if (!canManageStaff(user)) return;
@@ -84,17 +87,47 @@ export default function StaffPage() {
     }
   };
 
+  const openCreateDialog = () => {
+    setEditingStaff(null);
+    setForm({ ...EMPTY_FORM, role_id: roles[0]?.id || 0 });
+    setDialogOpen(true);
+  };
+
+  const openEditDialog = (member: Staff) => {
+    setEditingStaff(member);
+    setForm({
+      employee_code: member.employee_code,
+      first_name: member.first_name,
+      last_name: member.last_name,
+      password: "",
+      role_id: member.role_id,
+    });
+    setDialogOpen(true);
+  };
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setSaving(true);
     try {
-      await api.createStaff(form);
-      toast.success("Employee created");
+      if (editingStaff) {
+        await api.updateStaff(editingStaff.id, {
+          employee_code: form.employee_code,
+          first_name: form.first_name,
+          last_name: form.last_name,
+          role_id: form.role_id,
+          ...(form.password ? { password: form.password } : {}),
+        });
+        toast.success("Employee updated");
+      } else {
+        await api.createStaff(form);
+        toast.success("Employee created");
+      }
       setDialogOpen(false);
+      setEditingStaff(null);
       setForm({ ...EMPTY_FORM, role_id: roles[0]?.id || 0 });
       load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Create failed");
+      toast.error(err instanceof Error ? err.message : "Save failed");
     } finally {
       setSaving(false);
     }
@@ -124,7 +157,7 @@ export default function StaffPage() {
               Credentials, roles, and transaction ownership.
             </p>
           </div>
-          <Button size="sm" onClick={() => setDialogOpen(true)}>
+          <Button size="sm" onClick={openCreateDialog}>
             <Plus className="h-4 w-4" /> Employee
           </Button>
         </div>
@@ -150,7 +183,11 @@ export default function StaffPage() {
           {loading
             ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-44 rounded-xl" />)
             : staff.map((member) => (
-                <Card key={member.id} className={cn("transition-opacity", !member.is_active && "opacity-60")}>
+                <Card
+                  key={member.id}
+                  data-staff-code={member.employee_code}
+                  className={cn("transition-opacity", !member.is_active && "opacity-60")}
+                >
                   <CardHeader className="flex flex-row items-start gap-3 space-y-0 pb-3 pt-4 px-4">
                     <Avatar className="h-12 w-12 shrink-0 border border-border/60">
                       <AvatarFallback className="text-sm font-bold bg-muted">
@@ -191,15 +228,26 @@ export default function StaffPage() {
 
                     <Separator className="my-3" />
 
-                    <div className="flex items-center justify-between">
-                      <Label htmlFor={`active-${member.id}`} className="text-sm font-medium cursor-pointer">
-                        {member.is_active ? "Active" : "Inactive"}
-                      </Label>
-                      <Switch
-                        id={`active-${member.id}`}
-                        checked={member.is_active}
-                        onCheckedChange={() => toggleActive(member)}
-                      />
+                    <div className="flex items-center justify-between gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        aria-label={`Edit ${member.employee_code}`}
+                        onClick={() => openEditDialog(member)}
+                      >
+                        <Pencil className="h-4 w-4" /> Edit
+                      </Button>
+                      <div className="flex items-center gap-2">
+                        <Label htmlFor={`active-${member.id}`} className="text-sm font-medium cursor-pointer">
+                          {member.is_active ? "Active" : "Inactive"}
+                        </Label>
+                        <Switch
+                          id={`active-${member.id}`}
+                          checked={member.is_active}
+                          onCheckedChange={() => toggleActive(member)}
+                        />
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
@@ -207,12 +255,14 @@ export default function StaffPage() {
         </div>
       </div>
 
-      {/* Create staff dialog */}
-      <Dialog open={dialogOpen} onOpenChange={(v) => { if (!v) setDialogOpen(false); }}>
+      {/* Create/edit staff dialog */}
+      <Dialog open={dialogOpen} onOpenChange={(v) => { if (!v) { setDialogOpen(false); setEditingStaff(null); } }}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Create Employee Credentials</DialogTitle>
-            <DialogDescription>New login for the back-office dashboard.</DialogDescription>
+            <DialogTitle>{editingStaff ? "Edit Employee" : "Create Employee Credentials"}</DialogTitle>
+            <DialogDescription>
+              {editingStaff ? "Update profile, role, credentials, and access level." : "New login for the back-office dashboard."}
+            </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={submit} className="space-y-4 pt-2">
@@ -224,7 +274,7 @@ export default function StaffPage() {
                   value={form.employee_code}
                   placeholder="KT001"
                   onChange={(e) => setForm({ ...form, employee_code: e.target.value })}
-                  required
+                  required={!editingStaff}
                   className="font-mono"
                 />
               </div>
@@ -236,7 +286,7 @@ export default function StaffPage() {
                   value={form.password}
                   placeholder="••••••••"
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  required
+                  required={!editingStaff}
                 />
               </div>
               <div className="space-y-1.5">
@@ -280,9 +330,9 @@ export default function StaffPage() {
             </div>
 
             <div className="flex justify-end gap-2 pt-1">
-              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
+              <Button type="button" variant="outline" onClick={() => { setDialogOpen(false); setEditingStaff(null); }}>Cancel</Button>
               <Button type="submit" disabled={saving}>
-                {saving ? "Creating..." : "Create Employee"}
+                {saving ? "Saving..." : editingStaff ? "Save Employee" : "Create Employee"}
               </Button>
             </div>
           </form>

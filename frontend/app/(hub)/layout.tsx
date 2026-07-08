@@ -22,7 +22,7 @@ export default function HubLayout({ children }: { children: React.ReactNode }) {
 
     useEffect(() => {
         if (!loading && !user) router.replace("/login");
-    }, [user, loading, router]);
+    }, [loading, router, user]);
 
     if (loading) {
         return (
@@ -31,7 +31,9 @@ export default function HubLayout({ children }: { children: React.ReactNode }) {
             </div>
         );
     }
-    if (!user) return null;
+    if (!user) {
+        return null;
+    }
 
     const navItems = ALL_NAV.filter((item) => {
         if (item.href === "/transactions") return canViewTransactions(user);

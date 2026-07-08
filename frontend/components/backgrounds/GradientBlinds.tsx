@@ -359,8 +359,8 @@ void main() {
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('touchmove', onTouchMove as unknown as EventListener);
       ro.disconnect();
-      if (canvas.parentElement === container) {
-        container.removeChild(canvas);
+      if (canvas.isConnected) {
+        canvas.remove();
       }
       const callIfFn = <T extends object, K extends keyof T>(obj: T | null, key: K) => {
         if (obj && typeof obj[key] === 'function') {

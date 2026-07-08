@@ -26,12 +26,24 @@ def product_to_read(product: Product, category_name: str) -> ProductRead:
     )
 
 
-def list_products(session: Session, search: str = "", status: str = "active", limit: int = 100, offset: int = 0):
+def list_products(
+    session: Session,
+    search: str = "",
+    status: str = "active",
+    category_id: int | None = None,
+    category_ids: list[int] | None = None,
+    limit: int = 100,
+    offset: int = 0,
+):
     filters = []
     if status == "active":
         filters.append(Product.is_active == True)  # noqa: E712
     elif status == "inactive":
         filters.append(Product.is_active == False)  # noqa: E712
+    if category_ids:
+        filters.append(Product.category_id.in_(category_ids))
+    elif category_id:
+        filters.append(Product.category_id == category_id)
     if search:
         term = f"%{search}%"
         filters.append(or_(Product.name.like(term), Product.jan_code.like(term), Product.description.like(term)))

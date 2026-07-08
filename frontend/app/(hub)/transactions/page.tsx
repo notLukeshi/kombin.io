@@ -113,11 +113,12 @@ export default function TransactionsPage() {
     } finally {
       setLoading(false);
     }
-  }, [query, typeFilter, user, pageSize, offset, all.length]);
+  }, [all.length, offset, pageSize, query, typeFilter, user]);
 
   useEffect(() => {
     setCurrentPage(1);
     setAll([]);
+    setTotal(0); // Reset total so pagination buttons disable correctly during re-fetch
   }, [query, typeFilter, pageSize]);
 
   useEffect(() => {
@@ -131,7 +132,8 @@ export default function TransactionsPage() {
   }, [hasMore, loading, load]);
 
   const handlePageChange = (page: number) => {
-    setCurrentPage(page);
+    if (loading) return;
+    setCurrentPage(Math.min(Math.max(1, page), totalPages));
     setAll([]);
   };
 
@@ -170,42 +172,45 @@ export default function TransactionsPage() {
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      {/* Toolbar */}
-      <div className="shrink-0 border-b bg-background/70 px-4 py-3 backdrop-blur-sm md:px-6">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+      <div className="shrink-0 border-b bg-background/95 shadow-sm backdrop-blur-lg">
+        <div className="flex items-center gap-2 border-b border-border/50 px-4 pb-2 pt-2 md:px-6 md:pb-4">
           <div className="relative min-w-0 flex-1 md:max-w-2xl">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              className="pl-9"
+              className="h-9 bg-background pl-9"
               placeholder="Search product, JAN, or notes..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 md:gap-2">
             <Button variant="outline" size="sm" onClick={exportRows}>
-              <Download className="h-4 w-4" /> CSV
+              <Download className="h-4 w-4" />
+              <span className="hidden md:inline">CSV</span>
             </Button>
           </div>
         </div>
 
-        {/* Type filter chips */}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          {TYPE_FILTERS.map((t) => (
-            <button
-              key={t}
-              onClick={() => setTypeFilter(t)}
-              className={cn(
-                "rounded-full px-3 py-1 text-xs font-semibold capitalize transition-colors",
-                typeFilter === t
-                  ? "bg-[var(--konbini-accent)] text-white"
-                  : "bg-muted text-muted-foreground hover:bg-muted/80"
-              )}
-            >
-              {t}
-            </button>
-          ))}
-          <span className="ml-auto text-xs text-muted-foreground">{total} records</span>
+        <div className="flex flex-wrap items-center gap-3 border-t border-border/40 px-4 py-3 md:px-6">
+          <FilterLabel>Type</FilterLabel>
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+            {TYPE_FILTERS.map((t) => (
+              <button
+                key={t}
+                onClick={() => setTypeFilter(t)}
+                className={cn(
+                  "h-8 rounded-full border px-3 text-xs font-semibold capitalize transition-colors",
+                  typeFilter === t
+                    ? "border-primary/20 bg-[var(--konbini-accent)] text-white shadow-sm"
+                    : "border-border bg-muted/40 text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                )}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          <div className="h-4 w-px shrink-0 bg-border/70" />
+          <span className="shrink-0 text-xs text-muted-foreground">{total} records</span>
         </div>
       </div>
 
@@ -232,5 +237,13 @@ export default function TransactionsPage() {
         />
       </div>
     </div>
+  );
+}
+
+function FilterLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="select-none whitespace-nowrap text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+      {children}
+    </span>
   );
 }

@@ -119,6 +119,11 @@ export function DataTable<TData, TValue>({
       rowSelection,
     },
   });
+  const atFirstPage = currentPage <= 1;
+  const atLastPage = totalPages !== undefined ? currentPage >= totalPages : !hasMore;
+  const disablePagination = loading && data.length === 0;
+  const canGoBackward = !disablePagination && !atFirstPage;
+  const canGoForward = !disablePagination && !atLastPage && hasMore;
 
   // Handle infinite scroll using onScroll
   const handleScroll = useCallback(() => {
@@ -315,11 +320,11 @@ export function DataTable<TData, TValue>({
             </div>
 
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="icon" onClick={() => onPageChange(1)} disabled={currentPage === 1}>
+              <Button aria-label="First page" variant="outline" size="icon" onClick={() => onPageChange(1)} disabled={!canGoBackward}>
                 <ChevronsLeft className="h-4 w-4" />
               </Button>
 
-              <Button variant="outline" size="icon" onClick={() => onPageChange(currentPage - 1)} disabled={currentPage === 1}>
+              <Button aria-label="Previous page" variant="outline" size="icon" onClick={() => onPageChange(Math.max(1, currentPage - 1))} disabled={!canGoBackward}>
                 <ChevronLeft className="h-4 w-4" />
               </Button>
 
@@ -327,12 +332,12 @@ export function DataTable<TData, TValue>({
                 <span className="text-sm">Page {currentPage} {totalPages && `of ${totalPages}`}</span>
               </div>
 
-              <Button variant="outline" size="icon" onClick={() => onPageChange(currentPage + 1)} disabled={!hasMore}>
+              <Button aria-label="Next page" variant="outline" size="icon" onClick={() => onPageChange(currentPage + 1)} disabled={!canGoForward}>
                 <ChevronRight className="h-4 w-4" />
               </Button>
 
               {totalPages && (
-                <Button variant="outline" size="icon" onClick={() => onPageChange(totalPages)} disabled={currentPage === totalPages}>
+                <Button aria-label="Last page" variant="outline" size="icon" onClick={() => onPageChange(totalPages)} disabled={!canGoForward}>
                   <ChevronsRight className="h-4 w-4" />
                 </Button>
               )}

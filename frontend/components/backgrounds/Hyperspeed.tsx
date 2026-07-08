@@ -1236,11 +1236,7 @@ const Hyperspeed: FC<HyperspeedProps> = ({ effectOptions = {} }) => {
     if (appRef.current) {
       appRef.current.dispose();
       const container = document.getElementById('lights');
-      if (container) {
-        while (container.firstChild) {
-          container.removeChild(container.firstChild);
-        }
-      }
+      if (container) container.replaceChildren();
     }
 
     const container = hyperspeed.current;

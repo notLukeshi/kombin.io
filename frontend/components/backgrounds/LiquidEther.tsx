@@ -1061,7 +1061,7 @@ export default function LiquidEther({
           Mouse.dispose();
           if (Common.renderer) {
             const canvas = Common.renderer.domElement;
-            if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
+            if (canvas?.isConnected) canvas.remove();
             Common.renderer.dispose();
           }
         } catch {

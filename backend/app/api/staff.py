@@ -41,7 +41,7 @@ def staff(session: Session = Depends(get_session), _: StaffUser = Depends(requir
             role_code=r.code,
             power_level=r.power_level,
             is_active=s.is_active,
-            transaction_count=count,
+            transaction_count=int(count or 0),
         )
         for s, r, count in rows
     ]
@@ -52,6 +52,9 @@ def create_staff(payload: StaffCreate, session: Session = Depends(get_session), 
     role = session.get(StaffRole, payload.role_id)
     if not role:
         raise HTTPException(status_code=404, detail="Role not found.")
+    existing = session.exec(select(Staff).where(Staff.employee_code == payload.employee_code)).first()
+    if existing:
+        raise HTTPException(status_code=409, detail="Employee code already exists.")
     now = datetime.utcnow()
     staff_member = Staff(
         role_id=payload.role_id,
@@ -86,6 +89,11 @@ def update_staff(staff_id: int, payload: StaffUpdate, session: Session = Depends
     if not staff_member:
         raise HTTPException(status_code=404, detail="Staff not found.")
     data = payload.model_dump(exclude_unset=True)
+    employee_code = data.get("employee_code")
+    if employee_code and employee_code != staff_member.employee_code:
+        existing = session.exec(select(Staff).where(Staff.employee_code == employee_code, Staff.id != staff_id)).first()
+        if existing:
+            raise HTTPException(status_code=409, detail="Employee code already exists.")
     password = data.pop("password", None)
     for key, value in data.items():
         setattr(staff_member, key, value)

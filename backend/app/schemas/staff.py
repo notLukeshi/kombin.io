@@ -30,6 +30,7 @@ class StaffCreate(BaseModel):
 
 
 class StaffUpdate(BaseModel):
+    employee_code: str | None = None
     first_name: str | None = None
     last_name: str | None = None
     password: str | None = None

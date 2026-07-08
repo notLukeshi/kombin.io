@@ -27,8 +27,8 @@ function applyTheme(themeId: string) {
   const theme = getThemeById(themeId);
   const existing = document.getElementById(THEME_LINK_ID) as HTMLLinkElement | null;
   if (!theme || !theme.href) {
-    if (existing && existing.parentNode) {
-      existing.parentNode.removeChild(existing);
+    if (existing?.isConnected) {
+      existing.remove();
     }
     return;
   }

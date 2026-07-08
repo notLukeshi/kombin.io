@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
 import type { Category, Product, ProductPayload, User } from "@/types/domain";
@@ -20,8 +21,12 @@ type ProductDialogProps = {
   onSaved: () => void;
 };
 
+type ProductForm = ProductPayload & {
+  is_active?: boolean;
+};
+
 export function ProductDialog({ open, product, categories, user, onClose, onSaved }: ProductDialogProps) {
-  const [form, setForm] = useState<ProductPayload>(() => initialForm(product, categories));
+  const [form, setForm] = useState<ProductForm>(() => initialForm(product, categories));
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const canEditPrice = (user?.power_level ?? 0) >= 50;
@@ -107,7 +112,7 @@ export function ProductDialog({ open, product, categories, user, onClose, onSave
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="pd-price">Price (¥)</Label>
+              <Label htmlFor="pd-price">Price (JPY)</Label>
               <Input
                 id="pd-price"
                 type="number"
@@ -143,9 +148,25 @@ export function ProductDialog({ open, product, categories, user, onClose, onSave
                 className="cursor-pointer pt-1.5"
               />
               {form.image_url && (
-                <p className="text-xs text-emerald-600 dark:text-emerald-400">Image uploaded ✓</p>
+                <p className="text-xs text-emerald-600 dark:text-emerald-400">Image uploaded</p>
               )}
             </div>
+
+            {product && (
+              <div className="flex items-center justify-between rounded-md border bg-muted/30 px-3 py-2 sm:col-span-2">
+                <div>
+                  <Label htmlFor="pd-active">Active product</Label>
+                  <p className="text-xs text-muted-foreground">
+                    Inactive products stay in history but are hidden from active inventory.
+                  </p>
+                </div>
+                <Switch
+                  id="pd-active"
+                  checked={form.is_active ?? true}
+                  onCheckedChange={(checked) => setForm({ ...form, is_active: checked })}
+                />
+              </div>
+            )}
 
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="pd-desc">Description</Label>
@@ -171,7 +192,7 @@ export function ProductDialog({ open, product, categories, user, onClose, onSave
   );
 }
 
-function initialForm(product: Product | null, categories: Category[]): ProductPayload {
+function initialForm(product: Product | null, categories: Category[]): ProductForm {
   if (product) {
     return {
       jan_code: product.jan_code,
@@ -181,6 +202,7 @@ function initialForm(product: Product | null, categories: Category[]): ProductPa
       stock_quantity: product.stock_quantity,
       description: product.description ?? "",
       image_url: product.image_url ?? "",
+      is_active: product.is_active,
     };
   }
   return {
