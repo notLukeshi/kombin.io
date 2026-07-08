@@ -1,0 +1,88 @@
+services:
+  db:
+    image: mariadb:11.4
+    container_name: konbini-db
+    restart: unless-stopped
+    env_file:
+      - .env.example
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-konbini_inventory}
+      MYSQL_USER: ${MYSQL_USER:-konbini}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-konbini_password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./backend/seed_data.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:RELEASE.2025-07-23T15-54-02Z
+    container_name: konbini-minio
+    restart: unless-stopped
+    env_file:
+      - .env.example
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+    container_name: konbini-api
+    restart: unless-stopped
+    env_file:
+      - .env.example
+    environment:
+      DATABASE_HOST: db
+      MINIO_ENDPOINT: minio:9000
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    volumes:
+      - ./backend/app:/app/app
+
+  web:
+    build:
+      context: ./frontend
+    container_name: konbini-web
+    restart: unless-stopped
+    env_file:
+      - .env.example
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    volumes:
+      - ./frontend:/app
+      - web_node_modules:/app/node_modules
+      - web_next:/app/.next
+
+volumes:
+  mariadb_data:
+  minio_data:
+  web_node_modules:
+  web_next:

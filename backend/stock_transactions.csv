@@ -1,0 +1,106 @@
+transaction_id,product_id,transaction_type,quantity,transaction_date,staff_name,note
+T001,P009,restock,100,2025-07-01,Kenji Tanaka,Morning restock from distribution center
+T002,P001,restock,80,2025-07-01,Kenji Tanaka,Morning restock from distribution center
+T003,P013,restock,120,2025-07-01,Yuki Mori,Afternoon restock
+T004,P016,restock,150,2025-07-01,Yuki Mori,Afternoon restock
+T005,P018,restock,160,2025-07-01,Yuki Mori,Afternoon restock
+T006,P029,sold,12,2025-07-01,Hina Takahashi,End of day sales count
+T007,P001,sold,35,2025-07-01,Hina Takahashi,End of day sales count
+T008,P009,sold,28,2025-07-01,Hina Takahashi,End of day sales count
+T009,P026,sold,18,2025-07-01,Hina Takahashi,End of day sales count
+T010,P032,sold,9,2025-07-01,Hina Takahashi,End of day sales count
+T011,P002,restock,80,2025-07-02,Kenji Tanaka,Morning restock from distribution center
+T012,P006,restock,90,2025-07-02,Kenji Tanaka,Morning restock from distribution center
+T013,P021,restock,75,2025-07-02,Sota Ito,Afternoon restock
+T014,P017,restock,140,2025-07-02,Sota Ito,Afternoon restock
+T015,P001,sold,41,2025-07-02,Akari Takahashi,End of day sales count
+T016,P009,sold,33,2025-07-02,Akari Takahashi,End of day sales count
+T017,P018,sold,52,2025-07-02,Akari Takahashi,End of day sales count
+T018,P029,sold,15,2025-07-02,Akari Takahashi,End of day sales count
+T019,P016,sold,48,2025-07-02,Akari Takahashi,End of day sales count
+T020,P007,sold,22,2025-07-02,Akari Takahashi,End of day sales count
+T021,P003,restock,80,2025-07-03,Kenji Tanaka,Morning restock from distribution center
+T022,P009,restock,100,2025-07-03,Kenji Tanaka,Morning restock from distribution center
+T023,P013,restock,120,2025-07-03,Yuki Mori,Afternoon restock
+T024,P023,restock,40,2025-07-03,Yuki Mori,Afternoon restock
+T025,P001,sold,38,2025-07-03,Haruto Watanabe,End of day sales count
+T026,P009,sold,31,2025-07-03,Haruto Watanabe,End of day sales count
+T027,P013,sold,44,2025-07-03,Haruto Watanabe,End of day sales count
+T028,P006,sold,26,2025-07-03,Haruto Watanabe,End of day sales count
+T029,P031,sold,17,2025-07-03,Haruto Watanabe,End of day sales count
+T030,P032,sold,11,2025-07-03,Haruto Watanabe,End of day sales count
+T031,P004,restock,60,2025-07-04,Kenji Tanaka,Morning restock from distribution center
+T032,P010,restock,80,2025-07-04,Kenji Tanaka,Morning restock from distribution center
+T033,P019,restock,100,2025-07-04,Ryota Kato,Afternoon restock
+T034,P025,restock,70,2025-07-04,Ryota Kato,Afternoon restock
+T035,P001,sold,44,2025-07-04,Mio Shimizu,End of day sales count
+T036,P009,sold,36,2025-07-04,Mio Shimizu,End of day sales count
+T037,P018,sold,58,2025-07-04,Mio Shimizu,End of day sales count
+T038,P029,sold,19,2025-07-04,Mio Shimizu,End of day sales count
+T039,P022,sold,14,2025-07-04,Mio Shimizu,End of day sales count
+T040,P026,sold,21,2025-07-04,Mio Shimizu,End of day sales count
+T041,P005,restock,60,2025-07-05,Kenji Tanaka,Morning restock from distribution center
+T042,P011,restock,70,2025-07-05,Kenji Tanaka,Morning restock from distribution center
+T043,P016,restock,150,2025-07-05,Kaito Yamada,Afternoon restock
+T044,P030,restock,55,2025-07-05,Kaito Yamada,Afternoon restock
+T045,P001,sold,39,2025-07-05,Yuma Kimura,End of day sales count
+T046,P009,sold,42,2025-07-05,Yuma Kimura,End of day sales count
+T047,P013,sold,50,2025-07-05,Yuma Kimura,End of day sales count
+T048,P016,sold,55,2025-07-05,Yuma Kimura,End of day sales count
+T049,P006,sold,30,2025-07-05,Yuma Kimura,End of day sales count
+T050,P021,sold,25,2025-07-05,Yuma Kimura,End of day sales count
+T051,P012,damaged,3,2025-07-05,Kenji Tanaka,Damaged during delivery — disposed
+T052,P032,damaged,2,2025-07-05,Kenji Tanaka,Expired before sell-by date — disposed
+T053,P001,restock,80,2025-07-06,Hina Takahashi,Morning restock from distribution center
+T054,P009,restock,100,2025-07-06,Hina Takahashi,Morning restock from distribution center
+T055,P017,restock,130,2025-07-06,Sota Ito,Afternoon restock
+T056,P024,restock,65,2025-07-06,Sota Ito,Afternoon restock
+T057,P001,sold,47,2025-07-06,Akari Takahashi,End of day sales count
+T058,P009,sold,38,2025-07-06,Akari Takahashi,End of day sales count
+T059,P018,sold,61,2025-07-06,Akari Takahashi,End of day sales count
+T060,P013,sold,53,2025-07-06,Akari Takahashi,End of day sales count
+T061,P029,sold,22,2025-07-06,Akari Takahashi,End of day sales count
+T062,P031,sold,19,2025-07-06,Akari Takahashi,End of day sales count
+T063,P002,restock,80,2025-07-07,Kenji Tanaka,Morning restock from distribution center
+T064,P008,restock,50,2025-07-07,Kenji Tanaka,Morning restock from distribution center
+T065,P020,restock,45,2025-07-07,Ryota Kato,Afternoon restock
+T066,P028,restock,55,2025-07-07,Ryota Kato,Afternoon restock
+T067,P001,sold,43,2025-07-07,Haruto Watanabe,End of day sales count
+T068,P009,sold,40,2025-07-07,Haruto Watanabe,End of day sales count
+T069,P016,sold,59,2025-07-07,Haruto Watanabe,End of day sales count
+T070,P018,sold,64,2025-07-07,Haruto Watanabe,End of day sales count
+T071,P006,sold,28,2025-07-07,Haruto Watanabe,End of day sales count
+T072,P023,sold,12,2025-07-07,Haruto Watanabe,End of day sales count
+T073,P026,damaged,1,2025-07-07,Yuki Mori,Dropped and damaged on shelf
+T074,P001,restock,80,2025-07-08,Kenji Tanaka,Morning restock from distribution center
+T075,P009,restock,100,2025-07-08,Kenji Tanaka,Morning restock from distribution center
+T076,P013,restock,120,2025-07-08,Mio Shimizu,Afternoon restock
+T077,P016,restock,150,2025-07-08,Mio Shimizu,Afternoon restock
+T078,P001,sold,50,2025-07-08,Kaito Yamada,End of day sales count
+T079,P009,sold,45,2025-07-08,Kaito Yamada,End of day sales count
+T080,P018,sold,70,2025-07-08,Kaito Yamada,End of day sales count
+T081,P013,sold,55,2025-07-08,Kaito Yamada,End of day sales count
+T082,P029,sold,24,2025-07-08,Kaito Yamada,End of day sales count
+T083,P032,sold,14,2025-07-08,Kaito Yamada,End of day sales count
+T084,P015,damaged,4,2025-07-08,Kenji Tanaka,Packaging torn — removed from shelf
+T085,P005,restock,60,2025-07-09,Hina Takahashi,Morning restock from distribution center
+T086,P011,restock,70,2025-07-09,Hina Takahashi,Morning restock from distribution center
+T087,P019,restock,100,2025-07-09,Sota Ito,Afternoon restock
+T088,P027,restock,50,2025-07-09,Sota Ito,Afternoon restock
+T089,P001,sold,46,2025-07-09,Yuma Kimura,End of day sales count
+T090,P009,sold,41,2025-07-09,Yuma Kimura,End of day sales count
+T091,P016,sold,62,2025-07-09,Yuma Kimura,End of day sales count
+T092,P018,sold,68,2025-07-09,Yuma Kimura,End of day sales count
+T093,P006,sold,32,2025-07-09,Yuma Kimura,End of day sales count
+T094,P021,sold,28,2025-07-09,Yuma Kimura,End of day sales count
+T095,P001,restock,80,2025-07-10,Kenji Tanaka,Morning restock from distribution center
+T096,P009,restock,100,2025-07-10,Kenji Tanaka,Morning restock from distribution center
+T097,P013,restock,120,2025-07-10,Ryota Kato,Afternoon restock
+T098,P016,restock,150,2025-07-10,Ryota Kato,Afternoon restock
+T099,P018,restock,160,2025-07-10,Ryota Kato,Afternoon restock
+T100,P001,sold,52,2025-07-10,Akari Takahashi,End of day sales count
+T101,P009,sold,48,2025-07-10,Akari Takahashi,End of day sales count
+T102,P018,sold,72,2025-07-10,Akari Takahashi,End of day sales count
+T103,P013,sold,58,2025-07-10,Akari Takahashi,End of day sales count
+T104,P016,sold,66,2025-07-10,Akari Takahashi,End of day sales count
+T105,P029,sold,26,2025-07-10,Akari Takahashi,End of day sales count
