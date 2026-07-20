@@ -43,7 +43,7 @@ export default function HubLayout({ children }: { children: React.ReactNode }) {
 
     return (
         <SectionShell
-            title="Konbini"
+            title="Konbin.io"
             logoHref="/products"
             navItems={navItems}
             backLabel="Sign out"

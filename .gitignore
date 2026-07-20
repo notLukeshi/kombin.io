@@ -7,6 +7,7 @@
 /data/
 /mysql_data/
 /minio_data/
+images/
 
 # Python / FastAPI
 __pycache__/

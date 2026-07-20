@@ -9,7 +9,7 @@ import { AuthProvider } from "@/components/auth-provider";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Konbini Inventory",
+  title: "Konbin.io Inventory",
   description: "Japanese convenience store back-office inventory management.",
 };
 

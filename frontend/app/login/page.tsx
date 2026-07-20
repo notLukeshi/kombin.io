@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Logo } from "@/components/layout";
 import { api } from "@/lib/api";
 import { useAuth } from "@/components/auth-provider";
 
@@ -144,11 +145,10 @@ export default function LoginPage() {
                   ? "bg-red-400/10 border-red-500/20 shadow-[0_0_15px_rgba(239,68,68,0.2)]"
                   : "bg-primary/5 border-primary/20"
               }`}>
-                <span className="text-4xl" role="img" aria-label="Convenience store">🏪</span>
+                <Logo className="w-10 h-10 rounded-[5px]" />
               </div>
             </motion.div>
-            <CardTitle className="text-3xl font-bold">Konbini Inventory</CardTitle>
-            <p className="text-sm text-muted-foreground">Back-office admin dashboard</p>
+            <CardTitle className="text-3xl font-bold">Konbin.io Inventory</CardTitle>
           </CardHeader>
 
           <CardContent className="px-6 pb-8">

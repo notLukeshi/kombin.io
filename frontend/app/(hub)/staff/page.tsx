@@ -7,7 +7,7 @@ import { useAuth } from "@/components/auth-provider";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -16,15 +16,21 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
-import { canManageStaff } from "@/lib/rbac";
+import { canManageStaff, POWER } from "@/lib/rbac";
 import type { Staff, StaffPayload } from "@/types/domain";
 
 type Role = { id: number; name: string; code: string; power_level: number };
 
 function roleBadge(powerLevel: number) {
-  if (powerLevel >= 99) return "border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400";
-  if (powerLevel >= 50) return "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400";
-  return "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400";
+  if (powerLevel >= POWER.admin) return "border-red-500/40 bg-red-500/30 text-red-800 dark:bg-red-500/30 dark:text-red-200";
+  if (powerLevel >= POWER.manager) return "border-amber-500/40 bg-amber-500/30 text-amber-800 dark:bg-amber-500/30 dark:text-amber-200";
+  return "border-emerald-500/40 bg-emerald-500/30 text-emerald-800 dark:bg-emerald-500/30 dark:text-emerald-200";
+}
+
+function roleGroupLabel(powerLevel: number) {
+  if (powerLevel >= POWER.admin) return "Admin";
+  if (powerLevel >= POWER.manager) return "Manager";
+  return "Clerk";
 }
 
 function initials(first: string, last: string) {
@@ -77,6 +83,19 @@ export default function StaffPage() {
     [staff],
   );
 
+  const groupedStaff = useMemo(() => {
+    const groups = new Map<string, Staff[]>();
+    const orderedLabels = ["Admin", "Manager", "Clerk"];
+    for (const member of staff) {
+      const label = roleGroupLabel(member.power_level);
+      if (!groups.has(label)) groups.set(label, []);
+      groups.get(label)!.push(member);
+    }
+    return orderedLabels
+      .filter((label) => groups.has(label))
+      .map((label) => [label, groups.get(label)!] as const);
+  }, [staff]);
+
   const toggleActive = async (member: Staff) => {
     try {
       await api.updateStaff(member.id, { is_active: !member.is_active });
@@ -105,6 +124,20 @@ export default function StaffPage() {
     setDialogOpen(true);
   };
 
+  const closeDialog = () => setDialogOpen(false);
+
+  // Delay clearing editing state until the close animation finishes so the
+  // dialog doesn't flash the "Create" form while sliding out.
+  useEffect(() => {
+    if (!dialogOpen) {
+      const timer = setTimeout(() => {
+        setEditingStaff(null);
+        setForm({ ...EMPTY_FORM, role_id: roles[0]?.id || 0 });
+      }, 200);
+      return () => clearTimeout(timer);
+    }
+  }, [dialogOpen, roles]);
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setSaving(true);
@@ -123,8 +156,6 @@ export default function StaffPage() {
         toast.success("Employee created");
       }
       setDialogOpen(false);
-      setEditingStaff(null);
-      setForm({ ...EMPTY_FORM, role_id: roles[0]?.id || 0 });
       load();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Save failed");
@@ -151,12 +182,7 @@ export default function StaffPage() {
       {/* Header */}
       <div className="shrink-0 border-b bg-background/70 px-4 py-4 backdrop-blur-sm md:px-6">
         <div className="flex items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-bold">Staff</h1>
-            <p className="text-sm text-muted-foreground">
-              Credentials, roles, and transaction ownership.
-            </p>
-          </div>
+          <h1 className="text-xl font-bold">Staff</h1>
           <Button size="sm" onClick={openCreateDialog}>
             <Plus className="h-4 w-4" /> Employee
           </Button>
@@ -179,162 +205,193 @@ export default function StaffPage() {
 
       {/* Staff grid */}
       <div className="min-h-0 flex-1 overflow-auto p-4 md:p-6">
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div className="space-y-5">
           {loading
             ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-44 rounded-xl" />)
-            : staff.map((member) => (
-                <Card
-                  key={member.id}
-                  data-staff-code={member.employee_code}
-                  className={cn("transition-opacity", !member.is_active && "opacity-60")}
-                >
-                  <CardHeader className="flex flex-row items-start gap-3 space-y-0 pb-3 pt-4 px-4">
-                    <Avatar className="h-12 w-12 shrink-0 border border-border/60">
-                      <AvatarFallback className="text-sm font-bold bg-muted">
-                        {initials(member.first_name, member.last_name)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="truncate font-semibold leading-tight">
-                            {member.first_name} {member.last_name}
-                          </p>
-                          <p className="font-mono text-xs text-muted-foreground">{member.employee_code}</p>
-                        </div>
-                        <span
-                          className={cn(
-                            "shrink-0 rounded-full border px-2 py-0.5 text-xs font-semibold",
-                            roleBadge(member.power_level)
-                          )}
+            : groupedStaff.map(([label, members]) => (
+                <section key={label}>
+                  <div className="flex items-center gap-3 pb-3">
+                    <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                      {label}
+                    </span>
+                    <div className="h-px flex-1 bg-border/60" />
+                  </div>
+                  <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                    {members.map((member) => {
+                      const isSelfAdmin = user?.id === member.id && member.power_level >= POWER.admin;
+                      return (
+                        <Card
+                          key={member.id}
+                          data-staff-code={member.employee_code}
+                          className={cn("gap-2 py-0 transition-opacity", !member.is_active && "opacity-60")}
                         >
-                          {member.role_name}
-                        </span>
-                      </div>
-                    </div>
-                  </CardHeader>
+                          <CardHeader className="flex flex-row items-start gap-3 space-y-0 px-4 pt-3 pb-0">
+                            <Avatar className="h-12 w-12 shrink-0 border border-border/60">
+                              <AvatarFallback className="text-sm font-bold bg-muted">
+                                {initials(member.first_name, member.last_name)}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <p className="truncate font-semibold leading-tight">
+                                    {member.first_name} {member.last_name}
+                                  </p>
+                                  <p className="font-mono text-xs text-muted-foreground">{member.employee_code}</p>
+                                </div>
+                                <span
+                                  className={cn(
+                                    "shrink-0 rounded-full border px-2 py-0.5 text-xs font-semibold",
+                                    roleBadge(member.power_level)
+                                  )}
+                                >
+                                  {member.role_name}
+                                </span>
+                              </div>
+                            </div>
+                          </CardHeader>
 
-                  <CardContent className="px-4 pb-4">
-                    <div className="grid grid-cols-2 gap-2">
-                      <div className="rounded-lg bg-muted/50 p-2.5">
-                        <p className="text-[10px] text-muted-foreground">Power level</p>
-                        <p className="text-lg font-black tabular-nums">{member.power_level}</p>
-                      </div>
-                      <div className="rounded-lg bg-muted/50 p-2.5">
-                        <p className="text-[10px] text-muted-foreground">Transactions</p>
-                        <p className="text-lg font-black tabular-nums">{member.transaction_count}</p>
-                      </div>
-                    </div>
+                          <CardContent className="px-4 pb-3">
+                            <div className="grid grid-cols-2 gap-2">
+                              <div className="rounded-lg bg-muted/50 p-2">
+                                <p className="text-[10px] text-muted-foreground">Power level</p>
+                                <p className="text-lg font-black tabular-nums">{member.power_level}</p>
+                              </div>
+                              <div className="rounded-lg bg-muted/50 p-2">
+                                <p className="text-[10px] text-muted-foreground">Transactions</p>
+                                <p className="text-lg font-black tabular-nums">{member.transaction_count}</p>
+                              </div>
+                            </div>
 
-                    <Separator className="my-3" />
+                            <Separator className="my-2" />
 
-                    <div className="flex items-center justify-between gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        aria-label={`Edit ${member.employee_code}`}
-                        onClick={() => openEditDialog(member)}
-                      >
-                        <Pencil className="h-4 w-4" /> Edit
-                      </Button>
-                      <div className="flex items-center gap-2">
-                        <Label htmlFor={`active-${member.id}`} className="text-sm font-medium cursor-pointer">
-                          {member.is_active ? "Active" : "Inactive"}
-                        </Label>
-                        <Switch
-                          id={`active-${member.id}`}
-                          checked={member.is_active}
-                          onCheckedChange={() => toggleActive(member)}
-                        />
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+                            <div className="flex items-center justify-between gap-2">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                aria-label={`Edit ${member.employee_code}`}
+                                onClick={() => openEditDialog(member)}
+                              >
+                                <Pencil className="h-4 w-4" /> Edit
+                              </Button>
+                              {isSelfAdmin ? (
+                                <span className="text-xs text-muted-foreground">Current admin</span>
+                              ) : (
+                                <div className="flex items-center gap-2">
+                                  <Label htmlFor={`active-${member.id}`} className="text-sm font-medium cursor-pointer">
+                                    {member.is_active ? "Active" : "Inactive"}
+                                  </Label>
+                                  <Switch
+                                    id={`active-${member.id}`}
+                                    checked={member.is_active}
+                                    onCheckedChange={() => toggleActive(member)}
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
+                  </div>
+                </section>
               ))}
         </div>
       </div>
 
       {/* Create/edit staff dialog */}
-      <Dialog open={dialogOpen} onOpenChange={(v) => { if (!v) { setDialogOpen(false); setEditingStaff(null); } }}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
+      <Dialog open={dialogOpen} onOpenChange={(v) => { if (!v) closeDialog(); }}>
+        <DialogContent className="flex max-h-[calc(100dvh-2rem)] max-w-lg flex-col gap-0 overflow-hidden p-0">
+          <DialogHeader className="shrink-0 border-b px-6 pt-5 pb-4">
             <DialogTitle>{editingStaff ? "Edit Employee" : "Create Employee Credentials"}</DialogTitle>
-            <DialogDescription>
-              {editingStaff ? "Update profile, role, credentials, and access level." : "New login for the back-office dashboard."}
-            </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={submit} className="space-y-4 pt-2">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="s-code">Employee Code</Label>
-                <Input
-                  id="s-code"
-                  value={form.employee_code}
-                  placeholder="KT001"
-                  onChange={(e) => setForm({ ...form, employee_code: e.target.value })}
-                  required={!editingStaff}
-                  className="font-mono"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="s-pwd">Password</Label>
-                <Input
-                  id="s-pwd"
-                  type="password"
-                  value={form.password}
-                  placeholder="••••••••"
-                  onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  required={!editingStaff}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="s-first">First Name</Label>
-                <Input
-                  id="s-first"
-                  value={form.first_name}
-                  placeholder="Kenji"
-                  onChange={(e) => setForm({ ...form, first_name: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="s-last">Last Name</Label>
-                <Input
-                  id="s-last"
-                  value={form.last_name}
-                  placeholder="Tanaka"
-                  onChange={(e) => setForm({ ...form, last_name: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="s-role">Role</Label>
-                <Select
-                  value={String(form.role_id)}
-                  onValueChange={(v) => setForm({ ...form, role_id: Number(v) })}
-                >
-                  <SelectTrigger id="s-role">
-                    <SelectValue placeholder="Select role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {roles.map((role) => (
-                      <SelectItem key={role.id} value={String(role.id)}>
-                        {role.name} · level {role.power_level}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+          <form onSubmit={submit} className="flex flex-1 flex-col overflow-hidden">
+            <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="s-code" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    Employee Code
+                  </Label>
+                  <Input
+                    id="s-code"
+                    value={form.employee_code}
+                    placeholder="KT001"
+                    onChange={(e) => setForm({ ...form, employee_code: e.target.value })}
+                    required={!editingStaff}
+                    className="h-10 font-mono"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="s-pwd" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    Password
+                  </Label>
+                  <Input
+                    id="s-pwd"
+                    type="password"
+                    value={form.password}
+                    placeholder={editingStaff ? "Leave blank to keep current" : "••••••••"}
+                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                    required={!editingStaff}
+                    className="h-10"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="s-first" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    First Name
+                  </Label>
+                  <Input
+                    id="s-first"
+                    value={form.first_name}
+                    placeholder="Kenji"
+                    onChange={(e) => setForm({ ...form, first_name: e.target.value })}
+                    required
+                    className="h-10"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="s-last" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    Last Name
+                  </Label>
+                  <Input
+                    id="s-last"
+                    value={form.last_name}
+                    placeholder="Tanaka"
+                    onChange={(e) => setForm({ ...form, last_name: e.target.value })}
+                    required
+                    className="h-10"
+                  />
+                </div>
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="s-role" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    Role
+                  </Label>
+                  <Select
+                    value={String(form.role_id)}
+                    onValueChange={(v) => setForm({ ...form, role_id: Number(v) })}
+                  >
+                    <SelectTrigger id="s-role" className="h-10 w-full">
+                      <SelectValue placeholder="Select role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {roles.map((role) => (
+                        <SelectItem key={role.id} value={String(role.id)}>
+                          {role.name} · level {role.power_level}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-1">
-              <Button type="button" variant="outline" onClick={() => { setDialogOpen(false); setEditingStaff(null); }}>Cancel</Button>
+            <DialogFooter className="shrink-0 border-t px-6 py-4">
+              <Button type="button" variant="outline" onClick={closeDialog}>Cancel</Button>
               <Button type="submit" disabled={saving}>
                 {saving ? "Saving..." : editingStaff ? "Save Employee" : "Create Employee"}
               </Button>
-            </div>
+            </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>

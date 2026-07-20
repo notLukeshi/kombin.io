@@ -8,6 +8,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { MoveLeftIcon } from "@/components/animate-ui/icons/move-left";
 import { cn } from "@/lib/utils";
 import type { SidebarProps } from "./sidebar";
+import { Logo } from "./logo";
 
 type MobileDrawerProps = Omit<SidebarProps, "onNavClick">;
 
@@ -44,7 +45,7 @@ export function MobileDrawer({
                 </button>
 
                 <Link href={logoHref} onClick={close} className="flex items-center gap-2 absolute left-1/2 -translate-x-1/2">
-                    <span className="text-xl" role="img" aria-label="Convenience store">🏪</span>
+                    <Logo className="w-7 h-7 rounded-[5px]" />
                     <span className="text-base font-bold text-primary">{title}</span>
                 </Link>
 

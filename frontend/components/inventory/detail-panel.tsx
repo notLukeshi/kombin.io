@@ -20,19 +20,34 @@ export function DetailPanel({ product, user, onClose, onEdit, onMovement }: Prop
   if (!product) return null;
 
   return (
-    <div className="flex h-full flex-col bg-background/70 backdrop-blur-sm">
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-background/80 px-4 py-3 backdrop-blur-sm">
+    <div className="flex h-full flex-col bg-background">
+      <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-background px-4 py-3.5">
         <h2 className="text-base font-semibold">Product Details</h2>
         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onClose}>
           <X className="h-4 w-4" />
         </Button>
       </div>
 
-      <div className="flex-1 space-y-4 overflow-y-auto p-4">
-        <div className="flex h-52 items-center justify-center overflow-hidden rounded-xl bg-muted/40">
+      <div className="flex-1 space-y-3 overflow-y-auto p-4">
+        <div className="relative flex h-52 items-center justify-center overflow-hidden rounded-xl bg-muted/30">
           {product.image_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={product.image_url} alt={product.name} className="h-full w-full object-contain p-4" />
+            <>
+              {/* Blurred background fill based on the image itself */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={product.image_url}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-md"
+              />
+              {/* Foreground image: full, uncropped, original proportions */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={product.image_url}
+                alt={product.name}
+                className="relative z-10 h-full w-full object-contain"
+              />
+            </>
           ) : (
             <Package className="h-14 w-14 text-muted-foreground/30" />
           )}

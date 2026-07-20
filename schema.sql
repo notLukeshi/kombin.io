@@ -99,7 +99,7 @@ CREATE TABLE `stock_transaction` (
   KEY `idx_stock_transaction__staff_date` (`staff_id`, `transaction_date`),
   KEY `idx_stock_transaction__type_date` (`transaction_type`, `transaction_date`),
   CONSTRAINT `chk_stock_transaction__quantity` 
-    CHECK (`quantity` > 0), -- A transaction must move at least 1 item
+    CHECK (`quantity` > 0 OR `transaction_type` = 'adjustment'), -- Movements need at least 1 item; adjustment can reconcile to 0
   CONSTRAINT `fk_stock_transaction__product`
     FOREIGN KEY (`product_id`) REFERENCES `product` (`id`)
     ON DELETE RESTRICT ON UPDATE CASCADE, -- Prevents deleting a product with transaction history

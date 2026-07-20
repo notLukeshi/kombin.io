@@ -143,3 +143,22 @@
   background-color: oklch(0.60 0.21 18 / 0.1);
   color: oklch(0.60 0.21 18);
 }
+
+/* View Transitions API: Gustav-style theme wipe ----------------------------------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* The theme toggle button gets its own view-transition-name so it can animate
+   independently from the root wipe. We disable the default cross-fade and hide
+   the old snapshot; the spring-like animation is driven via the Web Animations
+   API on ::view-transition-new(theme-toggle-button) from JS. */
+::view-transition-old(theme-toggle-button) {
+  animation: none;
+  opacity: 0;
+}
+::view-transition-new(theme-toggle-button) {
+  animation: none;
+}

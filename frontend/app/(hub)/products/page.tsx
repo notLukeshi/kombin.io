@@ -36,6 +36,25 @@ export default function ProductsPage() {
   const [productDialogOpen, setProductDialogOpen] = useState(false);
   const [movementOpen, setMovementOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  // Panel animation state: will-change only during the transition, then release
+  // the compositor layer so Blink re-rasterizes at integer pixel position.
+  // Without this, the panel content stays blurry after the slide-in completes.
+  const [panelAnimating, setPanelAnimating] = useState(false);
+  const [panelRepaint, setPanelRepaint] = useState(false);
+
+  useEffect(() => {
+    if (!selected) return;
+    setPanelAnimating(true);
+    setPanelRepaint(false);
+    const animTimer = setTimeout(() => {
+      setPanelAnimating(false);
+      // Force a paint invalidation right after the layer is demoted so the
+      // browser re-rasterizes the content at the final integer position.
+      setPanelRepaint(true);
+      requestAnimationFrame(() => setPanelRepaint(false));
+    }, 320); // slightly longer than duration-300 to catch the end frame
+    return () => clearTimeout(animTimer);
+  }, [selected]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -152,14 +171,13 @@ export default function ProductsPage() {
               selectedLabel={(count) => `${count} categories`}
               className="w-52"
             />
-            <LightDivider />
             <span className="ml-auto shrink-0 text-xs text-muted-foreground">
               {loading ? "Loading products..." : `${stats.total} products · ${stats.low} low stock (<=${LOW_STOCK}) · ${stats.out} out of stock`}
             </span>
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
+        <div className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-4 md:p-6" style={{ scrollbarGutter: "stable" }}>
           {loading ? (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fill,minmax(210px,1fr))]">
               {Array.from({ length: 10 }).map((_, index) => (
@@ -192,11 +210,11 @@ export default function ProductsPage() {
 
       <aside
         className="hidden h-full min-h-0 shrink-0 overflow-hidden md:block"
-        style={{ width: selected ? PANEL_WIDTH : 0, transition: "width 300ms cubic-bezier(0.22, 1, 0.36, 1)" }}
+        style={{ width: selected ? PANEL_WIDTH : 0 }}
       >
         <div
-          className="h-full overflow-y-auto overscroll-contain border-l bg-background transition-transform duration-300 ease-out will-change-transform"
-          style={{ width: PANEL_WIDTH, transform: selected ? "translateX(0)" : "translateX(100%)" }}
+          className={`h-full overflow-y-auto overscroll-contain border-l bg-background transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${panelAnimating ? "will-change-transform" : ""} ${panelRepaint ? "opacity-[0.999]" : ""} ${selected ? "translate-x-0" : "translate-x-full"}`}
+          style={{ width: PANEL_WIDTH }}
         >
           {selected && (
             <DetailPanel

@@ -19,7 +19,9 @@ def apply_stock_delta(product: Product, transaction_type: str, quantity: int) ->
     elif transaction_type in POSITIVE_MOVEMENTS:
         product.stock_quantity += quantity
     elif transaction_type == "adjustment":
-        product.stock_quantity += quantity
+        # Adjustment reconciles system stock with a physical count. The provided
+        # quantity becomes the new absolute stock level for the product.
+        product.stock_quantity = quantity
 
 
 def create_transaction(session: Session, user: StaffUser, payload: TransactionCreate) -> StockTransaction:

@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AnimateIcon } from "@/components/animate-ui/icons/icon";
 import { MoveLeftIcon } from "@/components/animate-ui/icons/move-left";
+import { Logo } from "./logo";
 
 export interface SidebarNavItem {
     name: string;
@@ -47,7 +48,7 @@ export function Sidebar({
                     onClick={onNavClick}
                     className="flex flex-col items-center gap-2"
                 >
-                    <span className="text-5xl" role="img" aria-label="Convenience store">🏪</span>
+                    <Logo className="w-14 h-14 rounded-[5px]" />
                     <h1 className="text-4xl font-bold text-primary text-center leading-tight">
                         {title}
                     </h1>
