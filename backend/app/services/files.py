@@ -38,4 +38,7 @@ def upload_product_image(file: UploadFile) -> str:
         content_type=file.content_type or "application/octet-stream",
     )
     scheme = "https" if settings.MINIO_SECURE else "http"
-    return f"{scheme}://{settings.MINIO_PUBLIC_ENDPOINT}/{settings.MINIO_BUCKET_PRODUCTS}/{object_name}"
+    # Note: the bucket name is NOT in the URL — it's hardcoded in the
+    # /api/files/{path} endpoint. The URL only contains the object key
+    # (e.g. http://host:8081/api/files/products/xxx.webp).
+    return f"{scheme}://{settings.MINIO_PUBLIC_ENDPOINT}/{object_name}"

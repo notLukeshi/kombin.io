@@ -9,7 +9,6 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from minio.error import S3Error
 
-from app.core.config import settings
 from app.core.dependencies import get_current_user
 from app.schemas.auth import StaffUser
 from app.services.files import get_minio_client
@@ -43,7 +42,8 @@ async def get_file(
     """Stream an object from the products bucket.
 
     The bucket name is hardcoded so the caller cannot read from arbitrary
-    buckets — only objects within ``MINIO_BUCKET_PRODUCTS``.
+    buckets — only objects within ``MINIO_BUCKET_PRODUCTS``. The URL does
+    NOT include the bucket name (e.g. /api/files/products/xxx.webp).
     """
     # Defense-in-depth: MinIO rejects ".." server-side, but validate here too
     # so we return a clean 400 instead of relying on the upstream behavior.
@@ -58,7 +58,7 @@ async def get_file(
 
     client = get_minio_client()
     try:
-        response = client.get_object(settings.MINIO_BUCKET_PRODUCTS, object_path)
+        response = client.get_object("konbini-products", object_path)
     except S3Error as exc:
         if exc.code in {"NoSuchKey", "NoSuchObject"}:
             raise HTTPException(status_code=404, detail="File not found.")
