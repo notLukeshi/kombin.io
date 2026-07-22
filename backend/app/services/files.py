@@ -1,6 +1,5 @@
 """Product image upload to MinIO."""
 
-import json
 from uuid import uuid4
 
 from fastapi import UploadFile
@@ -21,18 +20,8 @@ def get_minio_client() -> Minio:
 def ensure_bucket(client: Minio) -> None:
     if not client.bucket_exists(settings.MINIO_BUCKET_PRODUCTS):
         client.make_bucket(settings.MINIO_BUCKET_PRODUCTS)
-    policy = {
-        "Version": "2012-10-17",
-        "Statement": [
-            {
-                "Effect": "Allow",
-                "Principal": {"AWS": ["*"]},
-                "Action": ["s3:GetObject"],
-                "Resource": [f"arn:aws:s3:::{settings.MINIO_BUCKET_PRODUCTS}/*"],
-            }
-        ],
-    }
-    client.set_bucket_policy(settings.MINIO_BUCKET_PRODUCTS, json.dumps(policy))
+    # No public-read policy: images are served via the authenticated
+    # /api/files/{path} endpoint (see app/api/files.py).
 
 
 def upload_product_image(file: UploadFile) -> str:

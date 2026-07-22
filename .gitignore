@@ -2,12 +2,14 @@
 .env
 .env.*
 !.env.example
+DEPLOY_UBUNTU.md
 
 # Docker Volumes
 /data/
 /mysql_data/
 /minio_data/
 images/
+export/
 
 # Python / FastAPI
 __pycache__/

@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlmodel import Session
 
-from app.api import auth, products, staff, transactions
+from app.api import auth, files, products, staff, transactions
 from app.core.config import settings
 from app.core.database import engine, init_db
 from app.services.seeder import seed_defaults
@@ -37,6 +37,7 @@ app.add_middleware(
 
 app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
 app.include_router(products.router, prefix="/api", tags=["products"])
+app.include_router(files.router, prefix="/api", tags=["files"])
 app.include_router(transactions.router, prefix="/api", tags=["transactions"])
 app.include_router(staff.router, prefix="/api", tags=["staff"])
 
